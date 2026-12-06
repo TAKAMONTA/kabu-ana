@@ -963,7 +963,7 @@ export default function HomePage() {
       <footer className="border-t border-border bg-card mt-8">
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col items-center space-y-3">
-            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <Link
                 href="/terms-of-use"
                 className="hover:text-foreground hover:underline"
@@ -976,6 +976,13 @@ export default function HomePage() {
                 className="hover:text-foreground hover:underline"
               >
                 プライバシーポリシー
+              </Link>
+              <span>·</span>
+              <Link
+                href="/legal"
+                className="hover:text-foreground hover:underline"
+              >
+                特定商取引法に基づく表記
               </Link>
             </div>
             <p className="text-[10px] text-muted-foreground">

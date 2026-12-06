@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BackToHomeLink } from "@/components/BackToHomeLink";
 import { APP_NAME } from "@/lib/constants";
@@ -190,6 +191,13 @@ export default function TermsOfUsePage() {
                   アプリ名: {APP_NAME}<br />
                   連絡先: admin@takaapps.com<br />
                   対応時間: 平日 9:00-18:00（JST）
+                </p>
+                <p className="text-sm text-muted-foreground mt-2">
+                  販売事業者・所在地などは
+                  <Link href="/legal" className="text-primary hover:underline">
+                    特定商取引法に基づく表記
+                  </Link>
+                  をご覧ください。
                 </p>
               </div>
             </div>
