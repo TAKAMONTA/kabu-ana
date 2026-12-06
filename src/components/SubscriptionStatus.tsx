@@ -70,7 +70,7 @@ function LegalLinks({
           お支払いは{billingAccountLabel}に請求されます。
           購入後の管理・キャンセルは{billingManagementLabel}から行えます。
         </p>
-        <div className="flex items-center justify-center gap-3 text-xs">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 text-xs">
           <Link
             href="/terms-of-use"
             className="inline-flex min-h-11 items-center text-primary hover:underline font-medium"
@@ -83,6 +83,13 @@ function LegalLinks({
             className="inline-flex min-h-11 items-center text-primary hover:underline font-medium"
           >
             プライバシーポリシー
+          </Link>
+          <span className="text-muted-foreground">|</span>
+          <Link
+            href="/legal"
+            className="inline-flex min-h-11 items-center text-primary hover:underline font-medium"
+          >
+            特定商取引法に基づく表記
           </Link>
           {isiOS && (
             <>

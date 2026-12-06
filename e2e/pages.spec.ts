@@ -82,3 +82,32 @@ test("存在しない URL では日本語の 404 ページを出す", async ({
   // 文書自体が 404 なので、その読み込みログだけは許容する
   expectNoPageProblems(pageProblems, [/status of 404/]);
 });
+
+test("特定商取引法に基づく表記を表示し、フッターから辿れる", async ({
+  page,
+  pageProblems,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "特定商取引法に基づく表記" })
+    .click();
+  await expect(page).toHaveURL(/\/legal$/);
+  await expect(
+    page.getByRole("heading", { name: "特定商取引法に基づく表記" })
+  ).toBeVisible();
+  for (const label of ["販売事業者名", "所在地", "販売価格", "返品・返金について"]) {
+    await expect(page.getByText(label, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByText("月額 700円（税込）")).toBeVisible();
+  await expect(page.getByText("年額 7,000円（税込）")).toBeVisible();
+
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  expectNoPageProblems(pageProblems);
+});
