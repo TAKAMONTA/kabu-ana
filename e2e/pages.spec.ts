@@ -118,7 +118,7 @@ test("サービス終了のお知らせを表示し、閉鎖後の案内ペー�
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("status").filter({ hasText: "2026年12月31日をもってサービスを終了" })
+    page.getByRole("status").filter({ hasText: "2026年12月7日をもってサービスを終了" })
   ).toBeVisible();
 
   await page.goto("/closed");
