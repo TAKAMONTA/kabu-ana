@@ -111,3 +111,20 @@ test("特定商取引法に基づく表記を表示し、フッターから辿�
 
   expectNoPageProblems(pageProblems);
 });
+
+test("サービス終了のお知らせを表示し、閉鎖後の案内ページも開ける", async ({
+  page,
+  pageProblems,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("status").filter({ hasText: "2026年12月31日をもってサービスを終了" })
+  ).toBeVisible();
+
+  await page.goto("/closed");
+  await expect(
+    page.getByRole("heading", { name: "サービス終了のお知らせ" })
+  ).toBeVisible();
+
+  expectNoPageProblems(pageProblems);
+});

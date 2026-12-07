@@ -18,7 +18,6 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
-  Crown,
 } from "lucide-react";
 import {
   NOT_FOUND_MESSAGE,
@@ -55,12 +54,12 @@ import { MarketFrontPage } from "@/components/frontpage/MarketFrontPage";
 import { markFirstVisitGuideSeen } from "@/components/frontpage/FirstVisitGuide";
 import { DataStatusCard } from "@/components/DataStatusCard";
 import { buildAiReferenceLabels, buildDataStatus } from "@/lib/dataStatus";
-import { FREE_WATCHLIST_LIMIT } from "@/lib/watchlist/limits";
 import type { TradingValueItem } from "@/hooks/useTopTradingValue";
 import { isNative } from "@/lib/utils/platformDetect";
 import { shouldShowSponsoredAds } from "@/lib/utils/sponsoredAds";
 import { APP_NAME } from "@/lib/constants";
 import { getCompanyProfileView } from "@/lib/companyProfile";
+import { ServiceClosingBanner } from "@/components/ServiceClosingBanner";
 
 // チャート（recharts）は検索後にしか使わないため、一面の初回読み込みから外す
 const StockChart = dynamic(
@@ -524,7 +523,7 @@ export default function HomePage() {
       return "総合AI分析の結果を読み取れなかったため表示できません。時間をおいて、もう一度検索してください。";
     }
     if (analysisStatus === "idle" && !isAnalyzing && !canUseFeature) {
-      return "本日の無料AI分析の回数を使い切ったため表示できません。明日以降、またはプレミアムプランでご利用いただけます。";
+      return "本日の無料AI分析の回数を使い切ったため表示できません。明日以降にご利用いただけます。";
     }
     return null;
   }, [
@@ -624,6 +623,7 @@ export default function HomePage() {
       {/* iOS アプリ（viewportFit: cover）でステータスバーの下に潜らないよう、
           セーフエリア分だけ上を空ける（/signals と同じ考え方） */}
       <header className="sticky top-0 z-50 border-b border-border bg-card/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <ServiceClosingBanner />
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* ロゴは一面（検索前の画面）に戻る導線を兼ねる */}
@@ -760,7 +760,7 @@ export default function HomePage() {
               }
             />
 
-            {/* 無料プラン案内：残り回数と、プレミアムで何が増えるかを具体的に示す */}
+            {/* 無料プラン案内：残り回数（サービス終了に伴い有料プランの案内はしない） */}
             {!isPremium && (
               <div className="mb-6 rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -775,14 +775,6 @@ export default function HomePage() {
                     残り{remainingUses}/{dailyLimit}回
                   </span>
                 </div>
-                <p className="mt-2 flex items-start gap-1.5 text-xs text-green-900/80 dark:text-green-200/80">
-                  <Crown className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <span>
-                    プレミアムならAI分析が回数無制限、ウォッチリストも無制限（無料は
-                    {FREE_WATCHLIST_LIMIT}
-                    銘柄）で、朝ダイジェストの対象を増やせます。
-                  </span>
-                </p>
               </div>
             )}
           </>

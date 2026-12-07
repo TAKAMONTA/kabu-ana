@@ -5,17 +5,11 @@ import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/hooks/useAuth";
-import { usePurchase } from "@/hooks/usePurchase";
-import { useIOSPurchase } from "@/hooks/useIOSPurchase";
 import { isAndroidNative, isIOSNative } from "@/lib/utils/platformDetect";
-import { FREE_DAILY_LIMIT } from "@/hooks/useDailyUsage";
-import { FREE_WATCHLIST_LIMIT } from "@/lib/watchlist/limits";
+import { SERVICE_CLOSING_NOTICE } from "@/lib/serviceClosure";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toFriendlyErrorMessage } from "@/lib/friendlyError";
-
-const PURCHASE_ERROR_FALLBACK =
-  "購入処理を完了できませんでした。時間をおいて、もう一度お試しください。";
 
 // 以下の小さな部品は、描画のたびに作り直されて状態が消えないよう
 // （react-hooks/static-components）コンポーネントの外で定義する
@@ -165,36 +159,13 @@ function DeleteConfirmDialog({
 export function SubscriptionStatus() {
   const { user } = useAuth();
   const { subscription, loading, isPremium, hasExpired } = useSubscription();
-  const {
-    isLoading: isPurchasing,
-    error: purchaseError,
-    startCheckout,
-  } = usePurchase();
-  const {
-    isLoading: isIOSPurchasing,
-    error: iosError,
-    purchaseProduct,
-    restorePurchases,
-  } = useIOSPurchase();
   const { deleteAccount } = useAuth();
-  const [selectedPlan, setSelectedPlan] = useState<"monthly" | "yearly">(
-    "monthly"
-  );
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const isiOS = isIOSNative();
   const isAndroid = isAndroidNative();
-  const usesNativeBilling = isiOS || isAndroid;
-  const currentlyPurchasing = usesNativeBilling
-    ? isIOSPurchasing
-    : isPurchasing;
-  const rawError = usesNativeBilling ? iosError : purchaseError;
-  // ストアや決済サービスの英語・技術的なメッセージは画面に出さない
-  const currentError = rawError
-    ? toFriendlyErrorMessage(rawError, PURCHASE_ERROR_FALLBACK)
-    : null;
   const billingAccountLabel = isAndroid
     ? "Google Playアカウント"
     : isiOS
@@ -205,21 +176,6 @@ export function SubscriptionStatus() {
     : isiOS
       ? "設定アプリのApple IDサブスクリプション管理"
       : "決済サービスの管理画面";
-
-  const handlePurchase = async () => {
-    if (usesNativeBilling) {
-      await purchaseProduct(selectedPlan);
-    } else {
-      startCheckout(selectedPlan);
-    }
-  };
-
-  const getPlanButtonClass = (plan: "monthly" | "yearly") =>
-    `flex-1 rounded-md border p-3 text-left text-sm transition-colors ${
-      selectedPlan === plan
-        ? "border-primary bg-primary/20 text-premium-foreground shadow-sm shadow-primary/20"
-        : "border-primary/20 bg-premium text-premium-muted hover:border-primary/40 hover:bg-primary/10 hover:text-premium-foreground"
-    }`;
 
   const handleDeleteAccount = () => {
     setDeleteError(null);
@@ -354,192 +310,19 @@ export function SubscriptionStatus() {
     );
   }
 
-  if (hasExpired) {
-    return (
-      <>
-        {deleteConfirmDialog}
-        <Card className="border-primary/30 bg-premium text-premium-foreground">
-          <CardHeader>
-            <CardTitle className="text-premium-foreground">
-              有効期限切れ
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              <p className="text-sm text-premium-muted">
-                プレミアム機能の有効期限が切れています
-              </p>
-              {subscription?.expiryDate && (
-                <p className="text-xs text-muted-foreground">
-                  期限切れ日:{" "}
-                  {new Date(subscription.expiryDate).toLocaleDateString(
-                    "ja-JP"
-                  )}
-                </p>
-              )}
-              <div className="space-y-2">
-                <div className="flex gap-2">
-                  <Button
-                    variant={selectedPlan === "monthly" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedPlan("monthly")}
-                    className={
-                      selectedPlan === "monthly"
-                        ? "flex-1 border-primary bg-primary text-primary-foreground"
-                        : "flex-1 border-primary/30 bg-premium text-premium-muted hover:bg-primary/10"
-                    }
-                  >
-                    月額プランを更新
-                  </Button>
-                  <Button
-                    variant={selectedPlan === "yearly" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedPlan("yearly")}
-                    className={
-                      selectedPlan === "yearly"
-                        ? "flex-1 border-primary bg-primary text-primary-foreground"
-                        : "flex-1 border-primary/30 bg-premium text-premium-muted hover:bg-primary/10"
-                    }
-                  >
-                    年額プランを更新
-                  </Button>
-                </div>
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={handlePurchase}
-                  disabled={currentlyPurchasing}
-                  className="w-full shadow-md shadow-primary/20"
-                >
-                  {currentlyPurchasing ? "処理中..." : "再購入する"}
-                </Button>
-                {usesNativeBilling && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={restorePurchases}
-                    disabled={currentlyPurchasing}
-                    className="w-full text-premium-muted hover:bg-primary/10 hover:text-premium-foreground"
-                  >
-                    購入を復元
-                  </Button>
-                )}
-              </div>
-              {currentError && (
-                <p
-                  role="alert"
-                  className="text-xs text-red-600 dark:text-red-300"
-                >
-                  {currentError}
-                </p>
-              )}
-              {legalLinks}
-              {deleteAccountButton}
-            </div>
-          </CardContent>
-        </Card>
-      </>
-    );
-  }
-
+  // サービス終了（2026年12月31日）に伴い、有料プランの新規申し込みは受け付けない
   return (
     <>
       {deleteConfirmDialog}
-      <Card className="border-primary/30 bg-premium text-premium-foreground shadow-md shadow-primary/10">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-premium-foreground">
-            プレミアム機能
-          </CardTitle>
+          <CardTitle>{hasExpired ? "有効期限切れ" : "プレミアム機能"}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
-            <p className="text-sm text-premium-muted">
-              プレミアム機能をご利用いただくには、購入が必要です
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">
+              {SERVICE_CLOSING_NOTICE}
             </p>
-
-            {/* 機能一覧 */}
-            {/* 無料プランとの実際の差分だけを書く（無料でも使える機能を特典として書かない） */}
-            <ul className="list-disc space-y-1 pl-4 text-xs text-premium-muted">
-              <li>
-                AI分析（業績・ニュース・財務の要点整理）が回数無制限（無料は1日
-                {FREE_DAILY_LIMIT}回）
-              </li>
-              <li>
-                ウォッチリスト登録が無制限（無料は{FREE_WATCHLIST_LIMIT}銘柄）
-              </li>
-              <li>朝ダイジェストで最大10銘柄をまとめて確認</li>
-              {!usesNativeBilling && <li>広告の非表示</li>}
-            </ul>
-
-            {/* プラン選択 */}
-            <div className="space-y-2">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedPlan("monthly")}
-                  className={getPlanButtonClass("monthly")}
-                >
-                  <div className="font-semibold text-xs">
-                    プレミアム月額プラン
-                  </div>
-                  <div className="mt-1 text-lg font-bold">¥700</div>
-                  <div className="text-[10px] text-premium-muted">
-                    1ヶ月ごとに自動更新
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedPlan("yearly")}
-                  className={getPlanButtonClass("yearly")}
-                >
-                  <div className="font-semibold text-xs">
-                    プレミアム年額プラン
-                  </div>
-                  <div className="mt-1 text-lg font-bold">¥7,000</div>
-                  <div className="text-[10px] text-premium-muted">
-                    1年ごとに自動更新
-                  </div>
-                  <div className="mt-1 text-[10px] font-semibold text-primary">
-                    約¥583/月（17%お得）
-                  </div>
-                </button>
-              </div>
-
-              <div className="pt-2">
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={handlePurchase}
-                  disabled={currentlyPurchasing}
-                  className="w-full py-6 text-base font-bold shadow-md shadow-primary/25"
-                >
-                  {currentlyPurchasing
-                    ? "処理中..."
-                    : `${selectedPlan === "monthly" ? "月額" : "年額"}プランで開始する`}
-                </Button>
-                {usesNativeBilling && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={restorePurchases}
-                    disabled={currentlyPurchasing}
-                    className="mt-2 w-full text-xs text-premium-muted hover:bg-primary/10 hover:text-premium-foreground"
-                  >
-                    購入を復元
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {currentError && (
-              <p
-                role="alert"
-                className="text-xs text-red-600 dark:text-red-300 font-medium text-center"
-              >
-                {currentError}
-              </p>
-            )}
-
             {legalLinks}
             {deleteAccountButton}
           </div>

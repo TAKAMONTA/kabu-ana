@@ -269,7 +269,7 @@ export function AskSection({
           <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-muted-foreground dark:border-slate-800 dark:bg-slate-900">
             <Lock className="h-4 w-4 shrink-0" />
             <span>
-              本日の無料AI分析上限に達しました。プレミアムプランで無制限にご利用いただけます。
+              本日の無料AI分析上限に達しました。明日以降にご利用いただけます。
             </span>
           </div>
         )}
