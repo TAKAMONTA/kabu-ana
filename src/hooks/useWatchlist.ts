@@ -104,7 +104,7 @@ export function useWatchlist() {
       // ここでの事前判定はスキップしてAPIに進む（サーバー判定が正）。
       if (!subscriptionLoading && !has(normalized) && !canAdd) {
         setError(
-          `無料プランのウォッチリストは${FREE_WATCHLIST_LIMIT}銘柄までです。登録済みの銘柄を外すか、プレミアムプランで無制限に登録できます。`
+          `無料プランのウォッチリストは${FREE_WATCHLIST_LIMIT}銘柄までです。登録済みの銘柄を外してから追加してください。`
         );
         return;
       }

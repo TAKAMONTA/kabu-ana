@@ -8,6 +8,7 @@ import { PriceStrip } from "@/components/signals/PriceStrip";
 import { SeismicTable } from "@/components/signals/SeismicTable";
 import { SignalsNav } from "@/components/signals/SignalsNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ServiceClosingBanner } from "@/components/ServiceClosingBanner";
 
 export default function SignalsPage() {
   return (
@@ -27,6 +28,7 @@ export default function SignalsPage() {
             <ThemeToggle />
           </div>
         </div>
+        <ServiceClosingBanner />
         <AnomalyTicker />
         <PriceStrip />
         <EnergyNewsBoard />

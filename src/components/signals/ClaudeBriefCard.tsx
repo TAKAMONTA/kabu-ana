@@ -80,7 +80,7 @@ export function ClaudeBriefCard() {
             ) : (
               <div className="flex items-center gap-2 rounded-md border border-dashed p-3 text-sm text-muted-foreground">
                 <Lock className="size-4" />
-                {subscriptionLoading ? "購入状態を確認中..." : "深掘り分析はプレミアム限定です"}
+                {subscriptionLoading ? "購入状態を確認中..." : "深掘り分析はプレミアム会員限定です（新規申し込みは終了しました）"}
               </div>
             )}
             {deepDiveError && <PanelError error={deepDiveError} />}

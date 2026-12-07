@@ -224,7 +224,7 @@ export function withDailyLimit(
         return new Response(
           JSON.stringify({
             error:
-              "本日の無料利用上限（5回）に達しました。プレミアムプランにアップグレードすると無制限にご利用いただけます。",
+              "本日の無料利用上限（5回）に達しました。明日以降にご利用いただけます。",
             code: "DAILY_LIMIT_EXCEEDED",
             remaining: 0,
             limit: FREE_DAILY_LIMIT,
