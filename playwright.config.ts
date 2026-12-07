@@ -54,6 +54,9 @@ export default defineConfig({
       ? startCommand
       : `npm run build && ${startCommand}`,
     url: baseURL,
+    // サービスは 2026-12-07 に閉鎖済み（全ページが /closed になる）。
+    // 既存の画面テストを回すため、E2E だけ閉鎖前の状態で起動する
+    env: { SERVICE_CLOSED: "0" },
     reuseExistingServer: !isCI && Boolean(process.env.E2E_SKIP_BUILD),
     timeout: 240_000,
     stdout: "ignore",

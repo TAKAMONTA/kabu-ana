@@ -310,7 +310,7 @@ export function SubscriptionStatus() {
     );
   }
 
-  // サービス終了（2026年12月31日）に伴い、有料プランの新規申し込みは受け付けない
+  // サービス終了（2026年12月7日）に伴い、有料プランの新規申し込みは受け付けない
   return (
     <>
       {deleteConfirmDialog}
